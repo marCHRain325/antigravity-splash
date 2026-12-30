@@ -274,6 +274,14 @@ def _anim_progress(elapsed_s: float, start_s: float, end_s: float) -> float:
     return _clamp01((elapsed_s - start_s) / (end_s - start_s))
 
 
+def _hero_fade_alpha(elapsed_s: float, fade_in_ms: int) -> float:
+    """Compute smoothstep hero opacity in [0, 1] starting from t=0s (0ms -> instant)."""
+    if fade_in_ms <= 0:
+        return 1.0
+    p = _clamp01((elapsed_s * 1000.0) / float(fade_in_ms))
+    return p * p * (3.0 - 2.0 * p)
+
+
 def _with_alpha(color: QColor, alpha_01: float) -> QColor:
     out = QColor(color)
     out.setAlpha(int(round(max(0.0, min(1.0, alpha_01)) * 255.0)))
@@ -1017,8 +1025,11 @@ class NativeSplashWindow(QWidget):
     def _draw_hero_layer(self, painter: QPainter, t: float) -> None:
         w, h = float(self._w), float(self._h)
         kb_ease = _ease_out_cubic((t * 1000.0) / _KEN_BURNS_MS)
+        hero_alpha = _hero_fade_alpha(t, self.ctx.hero_fade_in_ms)
 
         if self._hero_pixmap is not None and self._hero_is_widescreen:
+            if hero_alpha <= 0.001:
+                return
             scale = _WIDESCREEN_START_SCALE - (_WIDESCREEN_START_SCALE - _WIDESCREEN_BLEED) * kb_ease
             draw_w = w * scale
             draw_h = h * scale
@@ -1029,6 +1040,9 @@ class NativeSplashWindow(QWidget):
             # Slightly favor the top margin so cat ears / ahoge stay cleanly visible.
             left = (w - draw_w) * 0.5 + drift_x
             top = (h - draw_h) * 0.30 + breath_y
+            painter.save()
+            if hero_alpha < 0.999:
+                painter.setOpacity(hero_alpha)
             painter.drawPixmap(QRectF(left, top, draw_w, draw_h), self._hero_pixmap, QRectF(self._hero_pixmap.rect()))
 
             wash = QLinearGradient(0.0, 0.0, w * 0.48, 0.0)
@@ -1036,9 +1050,12 @@ class NativeSplashWindow(QWidget):
             wash.setColorAt(0.55, self._palette.wash_mid)
             wash.setColorAt(1.0, self._palette.wash_end)
             painter.fillRect(QRectF(0.0, 0.0, w * 0.48, h), wash)
+            painter.restore()
             return
 
         if self._hero_pixmap is not None and not self._hero_is_widescreen:
+            if hero_alpha <= 0.001:
+                return
             cx = w * 0.69
             cy = h * 0.50
             backlight_r = min(w, h) * 0.56
@@ -1046,7 +1063,6 @@ class NativeSplashWindow(QWidget):
             backlight.setColorAt(0.0, _with_scaled_alpha(self._palette.bloom_primary, 0.95))
             backlight.setColorAt(0.52, _with_scaled_alpha(self._palette.bloom_secondary, 0.55))
             backlight.setColorAt(1.0, _with_alpha(self._palette.bloom_primary, 0.0))
-            painter.fillRect(QRectF(w * 0.28, 0.0, w * 0.72, h), backlight)
 
             logical_w = self._hero_pixmap.width() / self._dpr
             logical_h = self._hero_pixmap.height() / self._dpr
@@ -1057,7 +1073,12 @@ class NativeSplashWindow(QWidget):
             breath_y = math.sin(t * 1.1) * 3.5 * self._s
             left = cx - draw_w * 0.5 + drift_x
             top = h - draw_h * 0.97 + breath_y
+            painter.save()
+            if hero_alpha < 0.999:
+                painter.setOpacity(hero_alpha)
+            painter.fillRect(QRectF(w * 0.28, 0.0, w * 0.72, h), backlight)
             painter.drawPixmap(QRectF(left, top, draw_w, draw_h), self._hero_pixmap, QRectF(self._hero_pixmap.rect()))
+            painter.restore()
             return
 
         self._draw_degraded_constellation(painter, t)
@@ -1067,7 +1088,9 @@ class NativeSplashWindow(QWidget):
         w, h = float(self._w), float(self._h)
         s = self._s
         cx, cy = w * 0.70, h * 0.49
-        enter = _ease_out_cubic(_anim_progress(t, 0.05, 0.85))
+        enter = _hero_fade_alpha(t, self.ctx.hero_fade_in_ms)
+        if enter <= 0.001:
+            return
         breath = 1.0 + 0.03 * math.sin(t * 1.35)
 
         halo_r = min(w, h) * 0.42 * breath

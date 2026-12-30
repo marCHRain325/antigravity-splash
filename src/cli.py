@@ -65,6 +65,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Override splash brand title if non-empty.",
     )
     parser.add_argument(
+        "--hero-fade-in",
+        type=int,
+        default=None,
+        metavar="MS",
+        help="Override hero illustration fade-in duration in milliseconds (0-3000).",
+    )
+    parser.add_argument(
         "--preview",
         action="store_true",
         help="Play splash only without launching Antigravity.exe or acquiring the mutex.",
@@ -246,6 +253,11 @@ def main(argv: list[str] | None = None) -> int:
                 missing_exe = True
                 is_ready_cb = lambda: True
 
+        hero_fade_in_ms = (
+            max(0, min(3000, args.hero_fade_in))
+            if args.hero_fade_in is not None
+            else config.hero_fade_in_ms
+        )
         ctx = SplashContext(
             theme=theme,
             brand_title=brand_title,
@@ -266,6 +278,7 @@ def main(argv: list[str] | None = None) -> int:
             screenshot_at_ms=max(0, args.screenshot_at),
             animation_preset=animation_preset,
             subtitle_effect=subtitle_effect,
+            hero_fade_in_ms=hero_fade_in_ms,
         )
 
         _run_selected_engine(engine, ctx)

@@ -4,6 +4,8 @@
 
   var WIDESCREEN_AR_THRESHOLD = 1.35;
   var SKIP_SENTINEL = "__SPLASH_SKIP__";
+  var DEFAULT_HERO_FADE_IN_MS = 1000;
+  var MAX_HERO_FADE_IN_MS = 3000;
 
   var STANDALONE_STICKERS = [
     { file: "coding.png", label: "加班写码" },
@@ -107,6 +109,7 @@
     theme: "light",
     animationPreset: "starlight",
     subtitleEffect: "fade_up",
+    heroFadeInMs: DEFAULT_HERO_FADE_IN_MS,
     brandTitle: "Antigravity",
     subtitleFull: "",
     subtitleChars: [],
@@ -175,6 +178,8 @@
     dom.effectBtns = document.querySelectorAll("#customizer-drawer [data-subtitle-effect]");
     dom.themeChoiceBtns = document.querySelectorAll("#customizer-drawer [data-theme-choice]");
     dom.toggleSticker = document.getElementById("toggle-sticker");
+    dom.inputHeroFadeIn = document.getElementById("input-hero-fade-in");
+    dom.heroFadeInValue = document.getElementById("hero-fade-in-value");
     dom.btnApplyReplay = document.getElementById("btn-apply-replay");
     dom.btnExportConfig = document.getElementById("btn-export-config");
     dom.toast = document.getElementById("customizer-toast");
@@ -220,6 +225,21 @@
       return value;
     }
     return "fade_up";
+  }
+
+  function normalizeHeroFadeInMs(value) {
+    if (value === undefined || value === null || value === "" || typeof value === "boolean") {
+      return DEFAULT_HERO_FADE_IN_MS;
+    }
+    var num = Number(value);
+    if (!isFinite(num)) {
+      return DEFAULT_HERO_FADE_IN_MS;
+    }
+    return Math.max(0, Math.min(MAX_HERO_FADE_IN_MS, Math.round(num)));
+  }
+
+  function formatSecondsText(ms) {
+    return (ms / 1000).toFixed(1) + " 秒";
   }
 
   function splitCodePoints(text) {
@@ -912,6 +932,15 @@
     }
   }
 
+  function applyHeroFadeIn(ms) {
+    var normalized = normalizeHeroFadeInMs(ms);
+    state.heroFadeInMs = normalized;
+    if (dom.heroLayer) {
+      dom.heroLayer.style.setProperty("--hero-fade-in-ms", normalized + "ms");
+      dom.heroLayer.setAttribute("data-hero-fade", normalized <= 0 ? "instant" : "fade");
+    }
+  }
+
   function applyHero(heroUrl) {
     var url = typeof heroUrl === "string" ? heroUrl.trim() : "";
     if (!url) {
@@ -1115,6 +1144,12 @@
     if (dom.toggleSticker) {
       dom.toggleSticker.checked = Boolean(state.stickerEnabled);
     }
+    if (dom.inputHeroFadeIn) {
+      dom.inputHeroFadeIn.value = String(state.heroFadeInMs);
+    }
+    if (dom.heroFadeInValue) {
+      dom.heroFadeInValue.textContent = formatSecondsText(state.heroFadeInMs);
+    }
   }
 
   function setDrawerOpen(open) {
@@ -1232,6 +1267,7 @@
       max_duration_ms: 4200,
       fade_in_ms: 350,
       fade_out_ms: 450,
+      hero_fade_in_ms: state.heroFadeInMs,
       sound_enabled: true,
       sound_volume: 0.45,
       sticker_enabled: Boolean(state.stickerEnabled),
@@ -1280,6 +1316,7 @@
     var urlTheme = params.get("theme");
     var urlAnimation = params.get("animation");
     var urlSubtitleEffect = params.get("subtitleEffect");
+    var urlHeroFadeIn = params.get("heroFadeIn");
     var isPreview = params.get("preview") === "1";
     var prefersDark =
       window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -1301,6 +1338,7 @@
       theme: theme,
       animationPreset: normalizeAnimationPreset(urlAnimation),
       subtitleEffect: normalizeSubtitleEffect(urlSubtitleEffect),
+      heroFadeInMs: normalizeHeroFadeInMs(urlHeroFadeIn),
       brandTitle: "Antigravity",
       subtitle: subtitle,
       logoUrl: "../assets/logo/antigravity-gemini.svg",
@@ -1495,6 +1533,26 @@
       });
     }
 
+    if (dom.inputHeroFadeIn) {
+      dom.inputHeroFadeIn.addEventListener("input", function () {
+        if (!state.standalone) return;
+        var ms = normalizeHeroFadeInMs(dom.inputHeroFadeIn.value);
+        applyHeroFadeIn(ms);
+        if (dom.heroFadeInValue) {
+          dom.heroFadeInValue.textContent = formatSecondsText(ms);
+        }
+      });
+      dom.inputHeroFadeIn.addEventListener("change", function () {
+        if (!state.standalone) return;
+        var ms = normalizeHeroFadeInMs(dom.inputHeroFadeIn.value);
+        applyHeroFadeIn(ms);
+        if (dom.heroFadeInValue) {
+          dom.heroFadeInValue.textContent = formatSecondsText(ms);
+        }
+        startOrReplayAnimation();
+      });
+    }
+
     if (dom.btnApplyReplay) {
       dom.btnApplyReplay.addEventListener("click", function (ev) {
         if (!state.standalone) return;
@@ -1547,6 +1605,7 @@
     applySubtitle(cfg.subtitle, cfg.subtitleEffect);
 
     applyLogo(cfg.logoUrl);
+    applyHeroFadeIn(cfg.heroFadeInMs);
     applyHero(cfg.heroUrl);
     applySticker(cfg.stickerUrl, cfg.stickerLabel, cfg.stickerCaption);
 

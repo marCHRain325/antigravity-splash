@@ -277,6 +277,22 @@ html[data-theme="dark"] .splash-root[data-animation="sakura"] .bloom-2 {
   visibility: hidden;
 }
 
+/* Smooth Hero Fade-In starting at 0s (configurable via --hero-fade-in-ms; instant when 0ms) */
+.hero-layer[data-hero-mode="wide"]:not([data-hero-fade="instant"]) .hero-outer,
+.hero-layer[data-hero-mode="wide"]:not([data-hero-fade="instant"]) .hero-wash,
+.hero-layer[data-hero-mode="portrait"]:not([data-hero-fade="instant"]) .hero-outer,
+.hero-layer[data-hero-mode="portrait"]:not([data-hero-fade="instant"]) .portrait-backlight {
+  opacity: 0;
+  will-change: opacity;
+}
+
+.splash-root.is-playing .hero-layer[data-hero-mode="wide"]:not([data-hero-fade="instant"]) .hero-outer,
+.splash-root.is-playing .hero-layer[data-hero-mode="wide"]:not([data-hero-fade="instant"]) .hero-wash,
+.splash-root.is-playing .hero-layer[data-hero-mode="portrait"]:not([data-hero-fade="instant"]) .hero-outer,
+.splash-root.is-playing .hero-layer[data-hero-mode="portrait"]:not([data-hero-fade="instant"]) .portrait-backlight {
+  animation: fadeOnly var(--hero-fade-in-ms, 1000ms) cubic-bezier(0.37, 0, 0.63, 1) 0s forwards;
+}
+
 /* Widescreen Full-Bleed Mode (aspect >= 1.35) */
 .hero-layer[data-hero-mode="wide"] .portrait-backlight,
 .hero-layer[data-hero-mode="wide"] .hero-fallback {
@@ -427,8 +443,12 @@ html[data-theme="dark"] .splash-root[data-animation="sakura"] .bloom-2 {
   opacity: 0;
 }
 
-.splash-root.is-playing .hero-fallback {
-  animation: fadeOnly 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+.hero-layer[data-hero-mode="degraded"][data-hero-fade="instant"] .hero-fallback {
+  opacity: 1;
+}
+
+.splash-root.is-playing .hero-layer[data-hero-mode="degraded"]:not([data-hero-fade="instant"]) .hero-fallback {
+  animation: fadeOnly var(--hero-fade-in-ms, 1000ms) cubic-bezier(0.37, 0, 0.63, 1) 0s forwards;
 }
 
 .constellation-halo-pos {
@@ -1210,6 +1230,41 @@ body.is-standalone .customizer-drawer.is-open {
 
 .switch-input:focus-visible + .switch-track {
   box-shadow: var(--input-ring);
+}
+
+.range-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 11px 8px;
+  margin-top: 2px;
+  border-radius: 10px;
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
+}
+
+.range-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.range-value {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--chip-active-text);
+  background: var(--chip-active-bg);
+  border: 1px solid var(--chip-active-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+  line-height: 1.5;
+}
+
+.drawer-range {
+  width: 100%;
+  accent-color: var(--accent-solid);
+  cursor: pointer;
 }
 
 .drawer-footer {

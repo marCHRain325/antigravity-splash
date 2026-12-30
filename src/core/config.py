@@ -59,6 +59,7 @@ class AppConfig:
     max_duration_ms: int = 4200
     fade_in_ms: int = 350
     fade_out_ms: int = 450
+    hero_fade_in_ms: int = 1000
     sound_enabled: bool = True
     sound_volume: float = 0.45
     sticker_enabled: bool = True
@@ -155,6 +156,9 @@ def _normalize_raw_config(raw: Mapping[str, Any]) -> AppConfig:
     )
     fade_in_ms = max(0, min(2000, _coerce_int(raw.get("fade_in_ms"), defaults.fade_in_ms)))
     fade_out_ms = max(0, min(2000, _coerce_int(raw.get("fade_out_ms"), defaults.fade_out_ms)))
+    hero_fade_in_ms = max(
+        0, min(3000, _coerce_int(raw.get("hero_fade_in_ms"), defaults.hero_fade_in_ms))
+    )
     sound_volume = max(0.0, min(1.0, _coerce_float(raw.get("sound_volume"), defaults.sound_volume)))
 
     sound_enabled_raw = raw.get("sound_enabled")
@@ -202,6 +206,7 @@ def _normalize_raw_config(raw: Mapping[str, Any]) -> AppConfig:
         max_duration_ms=max_duration_ms,
         fade_in_ms=fade_in_ms,
         fade_out_ms=fade_out_ms,
+        hero_fade_in_ms=hero_fade_in_ms,
         sound_enabled=sound_enabled,
         sound_volume=sound_volume,
         sticker_enabled=sticker_enabled,

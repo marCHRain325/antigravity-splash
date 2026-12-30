@@ -30,3 +30,4 @@ class SplashContext:
     screenshot_at_ms: int = 1500
     animation_preset: AnimationPreset = "starlight"
     subtitle_effect: SubtitleEffect = "fade_up"
+    hero_fade_in_ms: int = 1000

@@ -1038,6 +1038,29 @@ class SettingsWindow(QMainWindow):
         dur_row.addLayout(max_col, 1)
         layout.addLayout(dur_row)
 
+        # Hero fade-in duration row (starts from 0.0s)
+        hero_fade_col = QVBoxLayout()
+        hero_fade_col.setSpacing(6)
+        hero_fade_head = QHBoxLayout()
+        hero_fade_head.setSpacing(8)
+        hero_fade_lbl = QLabel("立绘淡入时间")
+        hero_fade_lbl.setObjectName("FieldLabel")
+        hero_fade_hint = QLabel("从 0.0 秒开始 · 0.0 秒为立即显示")
+        hero_fade_hint.setObjectName("FieldHint")
+        self.hero_fade_in_label = QLabel(_format_seconds(AppConfig().hero_fade_in_ms))
+        self.hero_fade_in_label.setObjectName("ValuePill")
+        hero_fade_head.addWidget(hero_fade_lbl)
+        hero_fade_head.addWidget(hero_fade_hint)
+        hero_fade_head.addStretch(1)
+        hero_fade_head.addWidget(self.hero_fade_in_label)
+        self.hero_fade_in_slider = QSlider(Qt.Horizontal)
+        self.hero_fade_in_slider.setRange(0, 3000)
+        self.hero_fade_in_slider.setSingleStep(100)
+        self.hero_fade_in_slider.setPageStep(200)
+        hero_fade_col.addLayout(hero_fade_head)
+        hero_fade_col.addWidget(self.hero_fade_in_slider)
+        layout.addLayout(hero_fade_col)
+
         # Sound & Sticker row
         toggle_row = QHBoxLayout()
         toggle_row.setSpacing(10)
@@ -1146,6 +1169,9 @@ class SettingsWindow(QMainWindow):
 
         self.min_duration_slider.valueChanged.connect(self._on_min_duration_changed)
         self.max_duration_slider.valueChanged.connect(self._on_max_duration_changed)
+        self.hero_fade_in_slider.valueChanged.connect(
+            lambda v: self.hero_fade_in_label.setText(_format_seconds(v))
+        )
         self.volume_slider.valueChanged.connect(
             lambda v: self.volume_label.setText(f"{v}%")
         )
@@ -1288,6 +1314,15 @@ class SettingsWindow(QMainWindow):
         self.min_duration_label.setText(_format_seconds(min_val))
         self.max_duration_label.setText(_format_seconds(max_val))
 
+        hero_fade_val = max(
+            self.hero_fade_in_slider.minimum(),
+            min(self.hero_fade_in_slider.maximum(), int(cfg.hero_fade_in_ms)),
+        )
+        self.hero_fade_in_slider.blockSignals(True)
+        self.hero_fade_in_slider.setValue(hero_fade_val)
+        self.hero_fade_in_slider.blockSignals(False)
+        self.hero_fade_in_label.setText(_format_seconds(hero_fade_val))
+
         self.sound_checkbox.setChecked(bool(cfg.sound_enabled))
         vol_pct = max(0, min(100, round(float(cfg.sound_volume) * 100)))
         self.volume_slider.setValue(vol_pct)
@@ -1331,6 +1366,7 @@ class SettingsWindow(QMainWindow):
             max_duration_ms=max_ms,
             fade_in_ms=self._base_config.fade_in_ms,
             fade_out_ms=self._base_config.fade_out_ms,
+            hero_fade_in_ms=int(self.hero_fade_in_slider.value()),
             sound_enabled=self.sound_checkbox.isChecked(),
             sound_volume=round(self.volume_slider.value() / 100.0, 2),
             sticker_enabled=self.sticker_checkbox.isChecked(),
@@ -1366,6 +1402,7 @@ class SettingsWindow(QMainWindow):
             max_duration_ms=defaults.max_duration_ms,
             fade_in_ms=defaults.fade_in_ms,
             fade_out_ms=defaults.fade_out_ms,
+            hero_fade_in_ms=defaults.hero_fade_in_ms,
             sound_enabled=defaults.sound_enabled,
             sound_volume=defaults.sound_volume,
             sticker_enabled=defaults.sticker_enabled,

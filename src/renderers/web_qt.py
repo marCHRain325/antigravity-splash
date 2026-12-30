@@ -69,6 +69,7 @@ def _build_config_payload(ctx: SplashContext) -> dict[str, object]:
         "subtitleEffect": ctx.subtitle_effect,
         "brandTitle": ctx.brand_title,
         "subtitle": ctx.subtitle,
+        "heroFadeInMs": max(0, int(ctx.hero_fade_in_ms)),
         "logoUrl": _path_to_file_url(ctx.logo_svg_path),
         "heroUrl": _path_to_file_url(ctx.hero_image_path),
         "stickerUrl": _path_to_file_url(ctx.sticker_image_path),

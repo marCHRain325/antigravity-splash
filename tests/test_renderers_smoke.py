@@ -507,6 +507,82 @@ class TestCliUnit(unittest.TestCase):
         self.assertEqual(ctx.brand_title, "Config Brand")
         self.assertTrue(bool(ctx.subtitle.strip()))
 
+    def test_cli_passes_config_and_override_hero_fade_in_ms(self) -> None:
+        from src import cli
+        from src.core.config import AppConfig
+
+        captured: list[object] = []
+
+        def fake_native(ctx: object) -> int:
+            captured.append(ctx)
+            return 0
+
+        fake_cfg = AppConfig(hero_fade_in_ms=1400)
+        with (
+            mock.patch("src.cli.load_config", return_value=fake_cfg),
+            mock.patch("src.renderers.native_qt.run_native_splash", side_effect=fake_native),
+        ):
+            rc = cli.main(["--engine", "native", "--theme", "light", "--preview"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(captured[-1].hero_fade_in_ms, 1400)
+
+        with (
+            mock.patch("src.cli.load_config", return_value=fake_cfg),
+            mock.patch("src.renderers.native_qt.run_native_splash", side_effect=fake_native),
+        ):
+            rc = cli.main(
+                ["--engine", "native", "--theme", "dark", "--preview", "--hero-fade-in", "0"]
+            )
+        self.assertEqual(rc, 0)
+        self.assertEqual(captured[-1].hero_fade_in_ms, 0)
+
+    def test_native_hero_fade_alpha_curve_starts_at_zero_and_supports_instant(self) -> None:
+        from src.renderers.native_qt import _hero_fade_alpha
+
+        self.assertAlmostEqual(_hero_fade_alpha(0.0, 0), 1.0)
+        self.assertAlmostEqual(_hero_fade_alpha(0.0, 1000), 0.0)
+        a_early = _hero_fade_alpha(0.25, 1000)
+        a_mid = _hero_fade_alpha(0.5, 1000)
+        a_late = _hero_fade_alpha(0.75, 1000)
+        self.assertGreater(a_early, 0.0)
+        self.assertLess(a_early, a_mid)
+        self.assertAlmostEqual(a_mid, 0.5)
+        self.assertGreater(a_late, a_mid)
+        self.assertLess(a_late, 1.0)
+        self.assertAlmostEqual(_hero_fade_alpha(1.0, 1000), 1.0)
+        self.assertAlmostEqual(_hero_fade_alpha(2.0, 1000), 1.0)
+
+    def test_web_payload_and_assets_wire_hero_fade_in_ms(self) -> None:
+        script = (
+            "from src.renderers.base import SplashContext\n"
+            "from src.renderers.web_qt import _build_config_payload\n"
+            "ctx = SplashContext(\n"
+            "    theme='dark', brand_title='Antigravity', subtitle='Test',\n"
+            "    logo_svg_path=None, hero_image_path=None, sticker_image_path=None,\n"
+            "    sticker_label='', sticker_caption='', audio_wav_path=None,\n"
+            "    sound_volume=0.0, min_duration_ms=2800, max_duration_ms=4200,\n"
+            "    fade_in_ms=350, fade_out_ms=450, is_ready_callback=lambda: True,\n"
+            "    hero_fade_in_ms=1350,\n"
+            ")\n"
+            "payload = _build_config_payload(ctx)\n"
+            "assert payload.get('heroFadeInMs') == 1350, f'unexpected payload: {payload}'\n"
+        )
+        proc = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=str(PROJECT_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+        self.assertEqual(proc.returncode, 0, f"stderr: {proc.stderr}")
+
+        web_css = (PROJECT_ROOT / "web" / "splash.css").read_text(encoding="utf-8")
+        web_js = (PROJECT_ROOT / "web" / "splash.js").read_text(encoding="utf-8")
+        self.assertIn("--hero-fade-in-ms", web_css)
+        self.assertIn("data-hero-fade", web_css)
+        self.assertIn("heroFadeInMs", web_js)
+        self.assertIn("hero_fade_in_ms", web_js)
+
 
 if __name__ == "__main__":
     unittest.main()

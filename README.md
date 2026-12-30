@@ -209,6 +209,7 @@ powershell -ExecutionPolicy Bypass -File scripts/install_theme.ps1
 | `max_duration_ms` | int | `4200` | 兜底最长展示时长（毫秒，防止慢启动长期遮挡屏幕） |
 | `fade_in_ms` | int | `350` | 窗口淡入时长（毫秒，`0–2000`） |
 | `fade_out_ms` | int | `450` | 窗口淡出时长（毫秒，`0–2000`） |
+| `hero_fade_in_ms` | int | `1000` | 立绘淡入时长（毫秒，`0–3000`，`0` 为立即显示） |
 | `sound_enabled` | bool | `true` | 是否播放启动星铃和弦 |
 | `sound_volume` | float | `0.45` | 音频音量（`0.0–1.0`） |
 | `sticker_enabled` | bool | `true` | 是否显示左下角 Gemini 贴纸胶囊 |
@@ -246,6 +247,7 @@ powershell -ExecutionPolicy Bypass -File scripts/install_theme.ps1
 --subtitle-effect {fade_up,typewriter,shimmer} 覆盖副标题入场动效
 --subtitle <text>                              临时覆盖本次显示的副标题
 --brand-title <text>                           临时覆盖本次显示的主标题
+--hero-fade-in <ms>                            临时覆盖本次立绘淡入时长（0–3000 毫秒）
 --preview                                      仅预览动画，不拉起 Antigravity.exe 且不占互斥锁
 --no-sound                                     本次运行静音
 --no-sticker                                   本次运行隐藏贴纸胶囊

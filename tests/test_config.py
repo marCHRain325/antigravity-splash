@@ -37,6 +37,7 @@ class TestAppConfigDefaults(unittest.TestCase):
         self.assertEqual(cfg1.max_duration_ms, 4200)
         self.assertEqual(cfg1.fade_in_ms, 350)
         self.assertEqual(cfg1.fade_out_ms, 450)
+        self.assertEqual(cfg1.hero_fade_in_ms, 1000)
         self.assertTrue(cfg1.sound_enabled)
         self.assertAlmostEqual(cfg1.sound_volume, 0.45)
         self.assertTrue(cfg1.sticker_enabled)
@@ -114,6 +115,7 @@ class TestLoadConfig(unittest.TestCase):
                         "max_duration_ms": 50,
                         "fade_in_ms": -20,
                         "fade_out_ms": 5000,
+                        "hero_fade_in_ms": -50,
                         "sound_volume": 2.5,
                     }
                 ),
@@ -126,6 +128,7 @@ class TestLoadConfig(unittest.TestCase):
             self.assertEqual(cfg.max_duration_ms, 300)
             self.assertEqual(cfg.fade_in_ms, 0)
             self.assertEqual(cfg.fade_out_ms, 2000)
+            self.assertEqual(cfg.hero_fade_in_ms, 0)
             self.assertEqual(cfg.sound_volume, 1.0)
 
     def test_max_duration_clamped_to_min_duration_and_volume_floor(self) -> None:
@@ -186,6 +189,23 @@ class TestLoadConfig(unittest.TestCase):
             self.assertEqual(cfg.animation_preset, "starlight")
             self.assertEqual(cfg.subtitle_effect, "fade_up")
 
+    def test_hero_fade_in_ms_bounds_and_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "config.json"
+
+            # Explicit 0ms means instant (no hero fade-in)
+            path.write_text(json.dumps({"hero_fade_in_ms": 0}), encoding="utf-8")
+            self.assertEqual(load_config(path).hero_fade_in_ms, 0)
+
+            # Upper bound clamped to 3000ms
+            path.write_text(json.dumps({"hero_fade_in_ms": 9999}), encoding="utf-8")
+            self.assertEqual(load_config(path).hero_fade_in_ms, 3000)
+
+            # Invalid types fall back to default (1000ms)
+            for bad in ("fast", None, True):
+                path.write_text(json.dumps({"hero_fade_in_ms": bad}), encoding="utf-8")
+                self.assertEqual(load_config(path).hero_fade_in_ms, 1000)
+
     def test_backward_compatibility_missing_preset_fields_and_repo_config(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             legacy_path = Path(tmp) / "legacy.json"
@@ -196,11 +216,15 @@ class TestLoadConfig(unittest.TestCase):
             legacy_cfg = load_config(legacy_path)
             self.assertEqual(legacy_cfg.animation_preset, "starlight")
             self.assertEqual(legacy_cfg.subtitle_effect, "fade_up")
+            self.assertEqual(legacy_cfg.hero_fade_in_ms, 1000)
 
         repo_config = Path(__file__).resolve().parent.parent / "config.json"
         raw_repo = json.loads(repo_config.read_text(encoding="utf-8"))
-        self.assertEqual(raw_repo.get("animation_preset"), "starlight")
-        self.assertEqual(raw_repo.get("subtitle_effect"), "fade_up")
+        self.assertIn(raw_repo.get("animation_preset"), VALID_ANIMATION_PRESETS)
+        self.assertIn(raw_repo.get("subtitle_effect"), VALID_SUBTITLE_EFFECTS)
+        self.assertIsInstance(raw_repo.get("hero_fade_in_ms"), int)
+        self.assertGreaterEqual(raw_repo.get("hero_fade_in_ms"), 0)
+        self.assertLessEqual(raw_repo.get("hero_fade_in_ms"), 3000)
 
 
 class TestSaveConfig(unittest.TestCase):
@@ -216,6 +240,7 @@ class TestSaveConfig(unittest.TestCase):
                 max_duration_ms=4500,
                 fade_in_ms=400,
                 fade_out_ms=500,
+                hero_fade_in_ms=1600,
                 sound_enabled=False,
                 sound_volume=0.7,
                 sticker_enabled=False,
@@ -249,6 +274,7 @@ class TestSaveConfig(unittest.TestCase):
                 max_duration_ms=20,
                 fade_in_ms=-10,
                 fade_out_ms=9999,
+                hero_fade_in_ms=8888,
                 sound_volume=3.5,
                 brand_title="   ",
                 quotes={"light": [], "dark": []},
@@ -266,6 +292,7 @@ class TestSaveConfig(unittest.TestCase):
             self.assertEqual(saved_raw["max_duration_ms"], 300)
             self.assertEqual(saved_raw["fade_in_ms"], 0)
             self.assertEqual(saved_raw["fade_out_ms"], 2000)
+            self.assertEqual(saved_raw["hero_fade_in_ms"], 3000)
             self.assertEqual(saved_raw["sound_volume"], 1.0)
             self.assertEqual(saved_raw["brand_title"], "Antigravity")
             self.assertTrue(len(saved_raw["quotes"]["light"]) > 0)

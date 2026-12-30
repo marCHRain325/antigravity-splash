@@ -116,6 +116,7 @@ class TestSettingsWindow(_TestSettingsUiBase):
             max_duration_ms=5000,
             fade_in_ms=210,
             fade_out_ms=320,
+            hero_fade_in_ms=1600,
             sound_enabled=False,
             sound_volume=0.72,
             sticker_enabled=False,
@@ -157,6 +158,9 @@ class TestSettingsWindow(_TestSettingsUiBase):
                 self.assertTrue(win.theme_buttons["dark"].isChecked())
                 self.assertEqual(win.min_duration_slider.value(), 2200)
                 self.assertEqual(win.max_duration_slider.value(), 5000)
+                self.assertEqual(win.hero_fade_in_slider.minimum(), 0)
+                self.assertEqual(win.hero_fade_in_slider.value(), 1600)
+                self.assertEqual(win.hero_fade_in_label.text(), "1.6 秒")
                 self.assertFalse(win.sound_checkbox.isChecked())
                 self.assertEqual(win.volume_slider.value(), 72)
                 self.assertFalse(win.sticker_checkbox.isChecked())
@@ -186,6 +190,7 @@ class TestSettingsWindow(_TestSettingsUiBase):
                 win.theme_buttons["light"].click()
                 win.max_duration_slider.setValue(3000)
                 win.min_duration_slider.setValue(4100)
+                win.hero_fade_in_slider.setValue(0)
                 win.sound_checkbox.setChecked(True)
                 win.volume_slider.setValue(55)
                 win.sticker_checkbox.setChecked(True)
@@ -204,6 +209,8 @@ class TestSettingsWindow(_TestSettingsUiBase):
                 self.assertEqual(built.theme, "light")
                 self.assertEqual(built.min_duration_ms, 4100)
                 self.assertEqual(built.max_duration_ms, 4100)
+                self.assertEqual(built.hero_fade_in_ms, 0)
+                self.assertEqual(win.hero_fade_in_label.text(), "0.0 秒")
                 self.assertTrue(built.sound_enabled)
                 self.assertAlmostEqual(built.sound_volume, 0.55)
                 self.assertTrue(built.sticker_enabled)
@@ -281,6 +288,8 @@ class TestSettingsWindow(_TestSettingsUiBase):
                 self.assertEqual(after.subtitle_effect, defaults.subtitle_effect)
                 self.assertEqual(after.min_duration_ms, defaults.min_duration_ms)
                 self.assertEqual(after.max_duration_ms, defaults.max_duration_ms)
+                self.assertEqual(after.hero_fade_in_ms, defaults.hero_fade_in_ms)
+                self.assertEqual(win.hero_fade_in_slider.value(), defaults.hero_fade_in_ms)
                 self.assertEqual(after.sound_enabled, defaults.sound_enabled)
                 self.assertAlmostEqual(after.sound_volume, defaults.sound_volume)
                 self.assertEqual(after.sticker_enabled, defaults.sticker_enabled)
@@ -334,6 +343,7 @@ class TestSettingsWindow(_TestSettingsUiBase):
                 win.brand_title_edit.setText("Draft Preview")
                 win.animation_buttons["meteor"].click()
                 win.subtitle_effect_buttons["typewriter"].click()
+                win.hero_fade_in_slider.setValue(2200)
 
                 proc = win.launch_preview("dark")
                 self.assertIs(proc, fake_proc)
@@ -359,6 +369,7 @@ class TestSettingsWindow(_TestSettingsUiBase):
                 self.assertEqual(draft_cfg.brand_title, "Draft Preview")
                 self.assertEqual(draft_cfg.animation_preset, "meteor")
                 self.assertEqual(draft_cfg.subtitle_effect, "typewriter")
+                self.assertEqual(draft_cfg.hero_fade_in_ms, 2200)
 
                 self.assertEqual(load_config(cfg_path).brand_title, "Saved Title")
 
