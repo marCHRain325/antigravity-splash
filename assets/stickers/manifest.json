@@ -1,0 +1,52 @@
+{
+  "stickers": [
+    {
+      "file": "coding.png",
+      "label": "加班写码"
+    },
+    {
+      "file": "debug.png",
+      "label": "抓虫Debug"
+    },
+    {
+      "file": "idea.png",
+      "label": "有点子"
+    },
+    {
+      "file": "cheer.png",
+      "label": "加油"
+    },
+    {
+      "file": "done.png",
+      "label": "搞定"
+    },
+    {
+      "file": "keyboard.png",
+      "label": "狂拍键盘"
+    },
+    {
+      "file": "firefight.png",
+      "label": "救火"
+    },
+    {
+      "file": "rate_limit.png",
+      "label": "限额429"
+    },
+    {
+      "file": "heart.png",
+      "label": "比心"
+    },
+    {
+      "file": "starry.png",
+      "label": "星星眼求求"
+    },
+    {
+      "file": "twins_work.png",
+      "label": "双子，加班与打盹"
+    },
+    {
+      "file": "twins_happy.png",
+      "label": "双子-迷思与开心"
+    }
+  ]
+}

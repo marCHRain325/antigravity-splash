@@ -1,0 +1,35 @@
+{
+  "renderer": "native",
+  "theme": "auto",
+  "animation_preset": "starlight",
+  "subtitle_effect": "fade_up",
+  "min_duration_ms": 2800,
+  "max_duration_ms": 4200,
+  "fade_in_ms": 350,
+  "fade_out_ms": 450,
+  "sound_enabled": true,
+  "sound_volume": 0.45,
+  "sticker_enabled": true,
+  "antigravity_exe": "",
+  "antigravity_args": [],
+  "inherit_shortcut_args": true,
+  "brand_title": "Antigravity",
+  "quotes": {
+    "light": [
+      "Where logic meets starlight.",
+      "Blossoms of code, guided by starlight.",
+      "Weightless ideas, bright as dawn."
+    ],
+    "dark": [
+      "Beyond gravity, coded in starlight.",
+      "Drift among stars, build the extraordinary.",
+      "Where quiet code lights up the cosmos."
+    ]
+  },
+  "sticker_captions": [
+    "正在唤醒双子星...",
+    "今日也要写出优雅代码",
+    "引力校准中，准备起飞",
+    "Debug 守护已就绪"
+  ]
+}

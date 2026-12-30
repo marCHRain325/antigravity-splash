@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Antigravity</title>
+    <link rel="stylesheet" href="./splash.css" />
+  </head>
+  <body>
+    <div id="splash-root" class="splash-root" role="presentation">
+      <!-- Ambient Aurora Background -->
+      <div class="bg-aurora" aria-hidden="true">
+        <div class="bloom bloom-1"></div>
+        <div class="bloom bloom-2"></div>
+        <div class="bloom bloom-3"></div>
+      </div>
+
+      <!-- Hero Artwork Layer (widescreen / portrait / degraded constellation) -->
+      <div id="hero-layer" class="hero-layer" data-hero-mode="pending" aria-hidden="true">
+        <div class="portrait-backlight"></div>
+        <div class="hero-outer">
+          <div class="hero-inner">
+            <img id="hero-img" class="hero-img" alt="" decoding="async" />
+          </div>
+        </div>
+        <div class="hero-wash"></div>
+
+        <!-- Degraded Constellation Fallback (shown when hero image is absent or fails to load) -->
+        <div id="hero-fallback" class="hero-fallback">
+          <div class="constellation-halo-pos">
+            <div class="constellation-halo"></div>
+          </div>
+          <svg
+            class="constellation-svg"
+            viewBox="0 0 720 460"
+            width="720"
+            height="460"
+            role="img"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="ag-const-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#60A5FA" />
+                <stop offset="50%" stop-color="#818CF8" />
+                <stop offset="100%" stop-color="#E879F9" />
+              </linearGradient>
+              <radialGradient id="ag-const-core" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#A5B4FC" stop-opacity="0.52" />
+                <stop offset="48%" stop-color="#C084FC" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#C084FC" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="ag-sat-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
+                <stop offset="38%" stop-color="#C7D2FE" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#818CF8" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="ag-node-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+                <stop offset="34%" stop-color="#A5B4FC" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#A5B4FC" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Outer tilted orbit -->
+            <g transform="translate(360 230)">
+              <g class="orbit-ring orbit-ring-1">
+                <g transform="rotate(-21)">
+                  <ellipse cx="0" cy="0" rx="250" ry="96" />
+                  <circle class="orbit-sat" cx="250" cy="0" r="12" fill="url(#ag-sat-glow)" />
+                </g>
+              </g>
+            </g>
+
+            <!-- Mid counter orbit -->
+            <g transform="translate(360 230)">
+              <g class="orbit-ring orbit-ring-2">
+                <g transform="rotate(24)">
+                  <ellipse cx="0" cy="0" rx="188" ry="128" />
+                  <circle class="orbit-sat" cx="-188" cy="0" r="10" fill="url(#ag-sat-glow)" />
+                </g>
+              </g>
+            </g>
+
+            <!-- Wide halo orbit -->
+            <g transform="translate(360 230)">
+              <g class="orbit-ring orbit-ring-3">
+                <ellipse cx="0" cy="0" rx="315" ry="150" transform="rotate(-6)" />
+              </g>
+            </g>
+
+            <!-- Constellation links -->
+            <polygon
+              class="constellation-lines"
+              points="202,168 274,102 438,120 524,196 472,326 292,348"
+            />
+
+            <!-- Constellation star nodes -->
+            <g class="constellation-nodes">
+              <g transform="translate(202 168)">
+                <circle r="15" fill="url(#ag-node-glow)" />
+                <path class="node-star" d="M0 -8 Q2 -2 8 0 Q2 2 0 8 Q-2 2 -8 0 Q-2 -2 0 -8 Z" fill="#A78BFA" />
+              </g>
+              <g transform="translate(274 102)">
+                <circle r="18" fill="url(#ag-node-glow)" />
+                <path class="node-star" d="M0 -10 Q2.3 -2.3 10 0 Q2.3 2.3 0 10 Q-2.3 2.3 -10 0 Q-2.3 -2.3 0 -10 Z" fill="#93C5FD" />
+              </g>
+              <g transform="translate(438 120)">
+                <circle r="14" fill="url(#ag-node-glow)" />
+                <path class="node-star" d="M0 -7.5 Q1.8 -1.8 7.5 0 Q1.8 1.8 0 7.5 Q-1.8 1.8 -7.5 0 Q-1.8 -1.8 0 -7.5 Z" fill="#FDE68A" />
+              </g>
+              <g transform="translate(524 196)">
+                <circle r="17" fill="url(#ag-node-glow)" />
+                <path class="node-star" d="M0 -9.5 Q2.2 -2.2 9.5 0 Q2.2 2.2 0 9.5 Q-2.2 2.2 -9.5 0 Q-2.2 -2.2 0 -9.5 Z" fill="#DDD6FE" />
+              </g>
+              <g transform="translate(472 326)">
+                <circle r="16" fill="url(#ag-node-glow)" />
+                <path class="node-star" d="M0 -8.5 Q2 -2 8.5 0 Q2 2 0 8.5 Q-2 2 -8.5 0 Q-2 -2 0 -8.5 Z" fill="#F472B6" />
+              </g>
+              <g transform="translate(292 348)">
+                <circle r="18" fill="url(#ag-node-glow)" />
+                <path class="node-star" d="M0 -10 Q2.3 -2.3 10 0 Q2.3 2.3 0 10 Q-2.3 2.3 -10 0 Q-2.3 -2.3 0 -10 Z" fill="#818CF8" />
+              </g>
+            </g>
+
+            <!-- Central Gemini 4-point star emblem -->
+            <g transform="translate(360 230)">
+              <g class="constellation-core">
+                <circle r="110" fill="url(#ag-const-core)" />
+                <path
+                  d="M 0 -76 Q 16 -16 76 0 Q 16 16 0 76 Q -16 16 -76 0 Q -16 -16 0 -76 Z"
+                  fill="url(#ag-const-grad)"
+                />
+                <path
+                  d="M 0 -32 Q 7 -7 32 0 Q 7 7 0 32 Q -7 7 -32 0 Q -7 -7 0 -32 Z"
+                  fill="#FFFFFF"
+                  fill-opacity="0.88"
+                />
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 60fps Canvas 2D Orbital Arcs, Sakura Petals / Stardust Motes & 4-Point Gemini Stars -->
+      <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+      <!-- Left Brand Composition -->
+      <main class="brand-block">
+        <div class="logo-wrap enter-item enter-logo">
+          <div class="logo-halo" aria-hidden="true"></div>
+          <div class="logo-disc">
+            <img id="brand-logo" class="brand-logo is-hidden" alt="Antigravity" />
+            <svg
+              id="brand-logo-fallback"
+              class="brand-logo-fallback"
+              viewBox="0 0 128 128"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="ag-fb-grad" x1="16%" y1="12%" x2="86%" y2="88%">
+                  <stop offset="0%" stop-color="#60A5FA" />
+                  <stop offset="50%" stop-color="#6366F1" />
+                  <stop offset="100%" stop-color="#C084FC" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M 27 98 C 37 42, 50 22, 64 22 C 78 22, 91 42, 101 98"
+                fill="none"
+                stroke="url(#ag-fb-grad)"
+                stroke-width="7.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 18 78 C 40 99, 86 93, 111 56"
+                fill="none"
+                stroke="url(#ag-fb-grad)"
+                stroke-width="4.5"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 64 31 Q 67 52 88 55 Q 67 58 64 79 Q 61 58 40 55 Q 61 52 64 31 Z"
+                fill="url(#ag-fb-grad)"
+              />
+              <path
+                d="M 64 43 Q 65.8 53.2 76 55 Q 65.8 56.8 64 67 Q 62.2 56.8 52 55 Q 62.2 53.2 64 43 Z"
+                fill="#F8FAFF"
+                fill-opacity="0.76"
+              />
+              <path
+                d="M 97 22 Q 98.4 29.6 106 31 Q 98.4 32.4 97 40 Q 95.6 32.4 88 31 Q 95.6 29.6 97 22 Z"
+                fill="url(#ag-fb-grad)"
+              />
+              <circle cx="32" cy="40" r="2.6" fill="#60A5FA" fill-opacity="0.88" />
+            </svg>
+          </div>
+        </div>
+
+        <h1 id="brand-title" class="brand-title enter-item enter-title">Antigravity</h1>
+        <p id="brand-subtitle" class="brand-subtitle enter-item enter-subtitle is-hidden"><span id="subtitle-text" class="subtitle-text"></span><span id="subtitle-cursor" class="subtitle-cursor" aria-hidden="true"></span></p>
+
+        <div class="progress-track enter-item enter-progress" aria-hidden="true">
+          <div class="progress-shimmer"></div>
+        </div>
+      </main>
+
+      <!-- Bottom-Left Frosted Gemini Sticker Pill -->
+      <div id="sticker-pill" class="sticker-pill enter-sticker is-hidden">
+        <img id="sticker-img" class="sticker-img" alt="" decoding="async" />
+        <div class="sticker-copy">
+          <div id="sticker-tag" class="sticker-tag"></div>
+          <div id="sticker-caption" class="sticker-caption"></div>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Frosted Skip Hint -->
+      <div id="skip-hint" class="skip-hint enter-skip">按 Esc 或点击跳过</div>
+
+      <!-- Top-Right Preview Toolbar (Standalone Browser Mode ONLY) -->
+      <div id="standalone-toolbar" class="standalone-toolbar" role="toolbar" aria-label="预览控制">
+        <button id="btn-theme" class="toolbar-btn" type="button">切换暗色</button>
+        <button id="btn-replay" class="toolbar-btn" type="button">重播动画</button>
+        <button
+          id="btn-customize"
+          class="toolbar-btn toolbar-btn-accent"
+          type="button"
+          aria-controls="customizer-drawer"
+          aria-expanded="false"
+        >
+          <span class="btn-sparkle" aria-hidden="true">✦</span>自定义
+        </button>
+      </div>
+
+      <!-- Right Slide-Over Frosted Glass Customization Drawer (Standalone Browser Mode ONLY) -->
+      <aside
+        id="customizer-drawer"
+        class="customizer-drawer"
+        role="dialog"
+        aria-modal="false"
+        aria-label="启动动画自定义"
+        aria-hidden="true"
+      >
+        <div class="drawer-header">
+          <div class="drawer-title">
+            <span class="drawer-title-sparkle" aria-hidden="true">✦</span>
+            <span>启动动画自定义</span>
+          </div>
+          <button
+            id="btn-close-drawer"
+            class="drawer-close"
+            type="button"
+            aria-label="关闭自定义面板"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="drawer-body">
+          <section class="drawer-section" aria-label="标题与副标题">
+            <h2 class="drawer-section-title">标题与副标题</h2>
+            <div class="drawer-field">
+              <label class="drawer-label" for="input-brand-title">主标题</label>
+              <input
+                id="input-brand-title"
+                class="drawer-input"
+                type="text"
+                maxlength="40"
+                placeholder="Antigravity"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+            <div class="drawer-field">
+              <label class="drawer-label" for="input-subtitle">副标题</label>
+              <input
+                id="input-subtitle"
+                class="drawer-input"
+                type="text"
+                placeholder="输入你想展示的副标题..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+          </section>
+
+          <section class="drawer-section" aria-label="场景动效">
+            <h2 class="drawer-section-title">场景动效</h2>
+            <div class="option-grid option-grid-2">
+              <button class="option-btn preset-btn" type="button" data-animation="starlight" aria-pressed="false">
+                <span class="option-dot" aria-hidden="true"></span>
+                <span>星河花雨</span>
+              </button>
+              <button class="option-btn preset-btn" type="button" data-animation="meteor" aria-pressed="false">
+                <span class="option-dot" aria-hidden="true"></span>
+                <span>流星许愿</span>
+              </button>
+              <button class="option-btn preset-btn" type="button" data-animation="sakura" aria-pressed="false">
+                <span class="option-dot" aria-hidden="true"></span>
+                <span>樱瓣轻舞</span>
+              </button>
+              <button class="option-btn preset-btn" type="button" data-animation="minimal" aria-pressed="false">
+                <span class="option-dot" aria-hidden="true"></span>
+                <span>极简静谧</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="drawer-section" aria-label="副标题动效">
+            <h2 class="drawer-section-title">副标题动效</h2>
+            <div class="option-grid option-grid-3">
+              <button class="option-btn effect-btn" type="button" data-subtitle-effect="fade_up" aria-pressed="false">
+                轻柔上浮
+              </button>
+              <button class="option-btn effect-btn" type="button" data-subtitle-effect="typewriter" aria-pressed="false">
+                打字机逐字
+              </button>
+              <button class="option-btn effect-btn" type="button" data-subtitle-effect="shimmer" aria-pressed="false">
+                流光扫影
+              </button>
+            </div>
+          </section>
+
+          <section class="drawer-section" aria-label="主题与贴纸">
+            <h2 class="drawer-section-title">主题与贴纸</h2>
+            <div class="option-grid option-grid-2">
+              <button class="option-btn theme-btn" type="button" data-theme-choice="light" aria-pressed="false">
+                亮色 (Light)
+              </button>
+              <button class="option-btn theme-btn" type="button" data-theme-choice="dark" aria-pressed="false">
+                暗色 (Dark)
+              </button>
+            </div>
+            <label class="switch-row" for="toggle-sticker">
+              <span class="switch-label">左下角 <span class="switch-sparkle" aria-hidden="true">✦</span> Gemini 贴纸</span>
+              <span class="switch-control">
+                <input id="toggle-sticker" class="switch-input" type="checkbox" checked />
+                <span class="switch-track" aria-hidden="true">
+                  <span class="switch-thumb"></span>
+                </span>
+              </span>
+            </label>
+          </section>
+        </div>
+
+        <div class="drawer-footer">
+          <div class="drawer-actions">
+            <button id="btn-apply-replay" class="action-btn action-btn-primary" type="button">应用并重播</button>
+            <button id="btn-export-config" class="action-btn action-btn-secondary" type="button">导出 config.json</button>
+          </div>
+          <div id="customizer-toast" class="customizer-toast" role="status" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+
+    <script src="./splash.js"></script>
+  </body>
+</html>
